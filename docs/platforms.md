@@ -4,20 +4,38 @@
 
 本项目来自真实外贸工作中对多工具协作的观察，但公开仓库只发布通用架构、合成数据和安全 Mock 演示。平台名称用于说明上下文，不表示隶属、认可、合作，也不表示已经集成。
 
+这些业务角色来自 Bella 的一线外贸工作经验；Codex 协助将其整理为可运行、可测试和可维护的公共实现。文档不包含真实账号连接、客户名单、私有筛选规则、阈值或内部话术。
+
 ## 状态定义
 
 - **A · 公开版可运行**：当前公共项目可以在本地复现的能力。
 - **B · 真实工作中使用 / 公开版仅架构说明**：用于解释工作背景；没有公开账号连接或网络写入。
 - **C · 未来 Adapter 候选**：可能研究的扩展方向；不是当前功能、发布日期或交付承诺。
 
+## 两条核心链路中的平台位置
+
+**每日定向找客户自动化**已有可自动运行的离线合成 workflow；**策略门禁式 CRM 自动营销**已有完整本地合成队列的 prepare → policy gate → Mock execute → audit/resume。正常合格项无需逐条人工批准，异常会被阻止或转交人工。外部平台连接仍只属于架构说明或未来候选。
+
+| 业务阶段 | 平台与工具 | 在链路中的角色 | 当前公开状态 |
+|---|---|---|---|
+| 目标公司研究 | Google/公开网页、LinkedIn、Chrome、Playwright | 私人每日自动化的真实背景；公开版只接收合成或已导入信号 | 无 scheduler、登录、实时抓取、自动互动或发现 Connector |
+| 判断与清洗 | Python、Community Radar、Prospect Hunter、Lead Intake | 自动执行证据门禁、去重、分组并隔离异常 | `DailyTargetAccountAutomation` 可离线运行；不自动发现真实联系人 |
+| CRM 工作台 | Feishu Bitable CRM、CRM Follow-up | 承接候选记录、下一步和跟进状态 | `PolicyGatedCRMMarketingAutomation` 可自动运行合成队列；不写入真实 Feishu CRM |
+| 草稿与对话 | ChatGPT Work、可选 OpenAI API、Outreach Copilot、Conversation Desk | 研究协作背景，以及触达草稿或回复文本生成 | OpenAI provider 仅为 library API；ChatGPT Work 不作为运行依赖 |
+| 渠道交接 | Aliyun Mail、Meta Business Suite、Facebook Messenger、Instagram | 邮件与社媒跟进的目标渠道背景 | 仅架构说明；不读取、不发送、不发布 |
+| 策略与审计 | Streamlit、Python、GitHub | 自动策略门禁、异常人工接管、本地 Mock 结果和可复现协作 | 公开版可运行；GitHub 不用于保存秘密或客户数据 |
+
+私人工作流按每日节奏自动运行，当前公开仓库没有 scheduler；公开版“自动营销”会自动处理合成队列并只执行 Mock，当前没有实时研究、营销发送或真实 CRM 写入 Adapter。
+
 ## A · 公开版可运行
 
 | 工具/格式 | 公开用途 | 边界 |
 |---|---|---|
-| Python | CLI、规则、状态和 Mock 演示 | 默认离线 |
+| Python | CLI、规则、状态、两条离线业务工作流和 Mock 演示 | 默认离线 |
 | Streamlit | 可选本地图形界面 | 只展示合成数据与 Mock 路径 |
 | Markdown / JSON | 文档、合成输入、本地输出与可审阅 payload | 不应包含真实客户或秘密；CSV 约定尚未实现 |
 | GitHub | 源码、Issue、PR 和公共协作 | 不把 GitHub 当作秘密存储 |
+| 两条 Python workflows | 每日研究自动化；策略门禁式 CRM 自动营销 | 只处理合成/已导入输入并执行 Mock；没有 scheduler、实时发现或外部 Connector |
 | Mock Adapters | 模拟外部结果 | 没有网络写入能力 |
 | OpenAI API（可选，library API） | 使用用户自己的 Key 生成触达草稿或回复文本 | 不直接外发，不改变审批与内置 Mock 执行边界 |
 
@@ -59,7 +77,7 @@
 1. 有官方、合规、稳定的接入方式；
 2. 能声明精确权限和副作用；
 3. 支持 Dry Run 或等价预览；
-4. 写操作需要绑定具体参数的人工批准；
+4. 写操作必须经过明确的策略能力门；高风险或真实副作用场景需要绑定具体参数的人工批准；
 5. 有幂等、防重复、超时和部分失败语义；
 6. 日志可以脱敏且不泄露秘密；
 7. 有安全测试、威胁模型和撤销/停用路径。

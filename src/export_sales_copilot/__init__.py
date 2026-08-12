@@ -1,4 +1,4 @@
-"""Offline-first building blocks for human-approved export sales workflows."""
+"""Offline-first building blocks for policy-gated export sales automation."""
 
 from .core.workflow import SalesCopilotWorkflow
 from .models import (
@@ -30,4 +30,4 @@ __all__ = [
     "WorkflowState",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

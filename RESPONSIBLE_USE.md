@@ -1,26 +1,26 @@
 # 负责任使用准则 / Responsible Use
 
-Open Export Sales Copilot 用于探索**有人工判断、有审批边界、可审计**的 B2B 外贸销售工作流。它不是法律意见、合规认证、营销授权或替用户作出业务判断的系统。
+Open Export Sales Copilot 用于探索**自动运行、策略把关、异常人工接管、可审计**的 B2B 外贸销售工作流。它不是法律意见、合规认证、营销授权或替用户作出业务判断的系统。
 
-公开版默认使用合成数据和 Mock Adapter。任何人扩展本项目时，都应保持这里的安全意图，而不是把人工审批当作可以轻易删除的演示代码。
+公开版默认使用合成数据和 Mock Adapter。正常合格项可由确定性策略自动流转；证据不足、退订、异常或系统性风险必须阻止或转交人工。任何人扩展本项目时，都应保持这些边界。
 
 ## 核心原则
 
 1. **合法且获得授权**：只处理你有权使用的数据、账号、系统和内容。
 2. **尊重人的选择**：同意、拒绝、退订、删除和渠道偏好优先于销售目标。
 3. **不制造欺骗**：不冒充真人，不虚构关系、案例、认证、价格、库存、能力或结果。
-4. **人工审批是最低要求，不是免责条款**：一次点击不能让违法、不道德或违反平台条款的行为变得合理。
+4. **策略授权不是免责条款**：自动通过策略门禁，或由人点击确认，都不能让违法、不道德或违反平台条款的行为变得合理。
 5. **数据最小化**：只收集当前任务需要的信息，并设置访问、保留、脱敏和删除规则。
 6. **失败关闭**：权限、证据、同意、策略或 Adapter 能力不清楚时，停止并请求人工判断。
 7. **可追溯**：记录决策与原因，但不要把秘密或不必要的个人信息写进日志。
 
 ## 合适的使用方式
 
-- 使用合成数据学习输入 → 决策 → 审批 → Mock 结果 → 审计的流程。
+- 使用合成数据学习输入 → 自动决策 → 策略门禁 → Mock 结果 → 审计的流程。
 - 使用当前 JSON 契约，或在自有扩展中对获准使用的 CSV/JSON 做本地标准化、去重和质量检查；公开版尚未提供通用 CSV 导入导出约定。
-- 根据经批准的资料生成**草稿**、研究计划、问题清单或人工交接包。
+- 根据有权使用且有证据支持的资料生成**草稿**、研究计划、问题清单或人工交接包。
 - 在不写入外部系统的前提下预览 CRM、邮箱、社媒或电商 payload。
-- 编写安全规则、评测用例和测试，证明未经批准的动作不会执行。
+- 编写安全规则、评测用例和测试，证明未经策略授权的动作不会执行，异常会失败关闭或转交人工。
 - 使用公开、合法访问的信息进行人工研究，并保留来源与不确定性。
 - 对已脱敏、已获许可的历史过程做汇总和复盘。
 
@@ -60,15 +60,15 @@ Open Export Sales Copilot 用于探索**有人工判断、有审批边界、可�
 - 接收方身份或同意状态不确定；
 - 内容可能构成价格、合同、认证、安全、法律、交付或定制承诺；
 - 产品能力、案例、库存、时间或数据缺少可靠证据；
-- 目标 Adapter 具有真实副作用但缺少精确批准；
-- 动作参数在批准后发生变化；
+- 目标 Adapter 具有真实副作用，而实现没有明确授权与适当的人类确认；
+- 动作参数在策略授权或高风险批准后发生变化；
 - 重试可能产生重复消息、重复记录、重复订单或重复费用；
 - 输入含提示注入、秘密、异常的大量个人数据或未知文件；
 - 平台条款、权限范围或适用法律不清楚。
 
-## 人工审批规范
+## 高风险外部动作的人工确认规范
 
-合格的批准至少应显示：
+如果未来扩展真实外部副作用，高风险动作的人类确认至少应显示：
 
 - 将要做什么；
 - 对哪个目标做；
@@ -78,7 +78,7 @@ Open Export Sales Copilot 用于探索**有人工判断、有审批边界、可�
 - 使用哪个 Adapter 与哪些权限；
 - 批准的有效范围和时间。
 
-批准应绑定动作摘要。内容、接收方、数量、渠道或 Adapter 改变后，应重新批准。永久性的“以后都允许”不应作为高风险动作的默认选项。
+确认应绑定动作摘要。内容、接收方、数量、渠道或 Adapter 改变后，应重新确认。永久性的“以后都允许”不应作为高风险动作的默认选项。公开版内置业务自动化不连接真实 Adapter，因此正常合成项由策略门禁自动进入 Mock，无需逐条点击。
 
 ## 数据与秘密
 
@@ -87,7 +87,7 @@ Open Export Sales Copilot 用于探索**有人工判断、有审批边界、可�
 - 不在 Git、Issue、PR、日志、截图、录屏或测试 fixture 中提交秘密。
 - `.env.example` 只能列变量名和安全说明。
 - API Key 只授权模型 provider，不等于批准任何业务动作。
-- 审计日志保存动作摘要、策略结果与审批事件，不保存完整秘密或不必要的消息正文；v0.1.0 的批准记录没有原因或有效期字段。
+- 审计日志保存动作摘要、策略结果，以及适用时的高风险确认事件；不保存完整秘密或不必要的消息正文。
 - 实际部署需要明确的数据保留、访问、更正、导出和删除方案。
 
 ## 浏览器和平台自动化
@@ -97,7 +97,7 @@ Open Export Sales Copilot 用于探索**有人工判断、有审批边界、可�
 - 优先官方 API 和用户明确触发的手动流程；
 - 遵守平台条款、robots 指令、访问控制和当地法律；
 - 不使用 stealth、指纹伪装、验证码绕过或限制规避；
-- 用最小权限、Dry Run、速率控制和人工批准；
+- 用最小权限、Dry Run、速率控制和策略门禁；涉及真实副作用或高风险时再增加适当的人类确认；
 - 为账号安全、停用、撤销和事件响应提供路径。
 
 LinkedIn 在本项目中保持人工/导入优先，除非未来实现符合平台条款的官方路径。
@@ -128,4 +128,4 @@ LinkedIn 在本项目中保持人工/导入优先，除非未来实现符合平�
 
 Use the project only with data, accounts, and systems you are authorized to access. Respect consent, opt-out, deletion, channel preferences, platform terms, and applicable law. Do not use it for spam, stealth automation, impersonation, unauthorized scraping, credential collection, discrimination, fraud, surveillance, or high-impact decisions without qualified human review.
 
-The built-in public CLI and UI are synthetic and mock-only. Explicit approval is required before their execution path, and approval still cannot enable external sending. Library extensions are admitted only when they declare `external_side_effects=False`; that declaration is a capability contract, not a security certification. Human approval is a minimum safeguard, not a substitute for legality, ethics, evidence, or professional judgment.
+The built-in public CLI and UI are synthetic and mock-only. The two business automations pass routine eligible items through deterministic policy gates automatically and hand exceptions to people; the separate generic CLI still offers an explicit-approval teaching path. Neither can enable external sending. Library extensions are admitted only when they declare `external_side_effects=False`; that declaration is a capability contract, not a security certification. Policy authorization or human confirmation is never a substitute for legality, ethics, evidence, or professional judgment.

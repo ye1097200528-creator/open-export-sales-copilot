@@ -10,6 +10,23 @@
 - Document the generic adapter capability contract.
 - Add more fully synthetic, reproducible reference journeys.
 
+## [0.2.0] - 2026-08-12
+
+### Added
+
+- Added `DailyTargetAccountAutomation`, a runnable offline workflow that automatically applies evidence gates, company/domain deduplication, and research grouping to synthetic or caller-supplied candidates. It includes no scheduler, live discovery connector, or platform interaction.
+- Added `PolicyGatedCRMMarketingAutomation`, a runnable local synthetic path for automatic prepare → policy gate → Mock execute → audit/resume. Eligible records require no per-item human approval; record exceptions are blocked or handed off, and systemic risk fails the batch closed before the first mock action.
+- Expanded the local release check to 67 automated tests and 93% statement coverage for the `src/export_sales_copilot` package; the coverage scope excludes `app.py`.
+
+### Changed
+
+- Reframed the public documentation around two explicit business workflows that are automatic by default, policy-gated, with human takeover on exceptions: daily target-account automation and policy-gated CRM marketing automation.
+- Added a stage-by-stage platform map that distinguishes runnable local tools, real-work architecture context, and future external adapters.
+- Added Bella's origin story: a software-engineering graduate who chose frontline export sales rather than a development career, and later used Codex to reconnect technical foundations with firsthand business workflows.
+- Clarified that Codex assists implementation and learning while the business problems and judgment come from frontline export-sales experience; the project is not presented as having been generated automatically without Bella's work.
+- Documented how private automated frontline workflows were re-modeled as a public clean-room edition using synthetic data, offline automation, policy gates, exception takeover, mocks, and tests rather than copied private code or operational parameters.
+- Clarified that exact human approval remains a generic high-risk/extension control and is not a per-item step in the normal business workflows.
+
 ## [0.1.0] - 2026-08-12
 
 ### Added

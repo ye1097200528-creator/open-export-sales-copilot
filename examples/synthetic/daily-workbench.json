@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "fixture_notice": "Entirely synthetic daily-workbench preview. It contains no real people, organizations, accounts, or activity.",
+  "preview_day": "Illustrative day 01",
+  "external_switches": {
+    "network_enabled": false,
+    "crawler_enabled": false,
+    "contact_enabled": false,
+    "scheduler_enabled": false,
+    "timer_enabled": false,
+    "send_enabled": false,
+    "post_enabled": false,
+    "crm_write_enabled": false
+  },
+  "automation_runtime": {
+    "trigger": "one_shot_synthetic_run",
+    "normal_path": "Deterministic policy gate continues automatically to local mock outputs.",
+    "exception_path": "Pause for human handoff when an anomaly, insufficient evidence, unsubscribe signal, or system risk is detected.",
+    "live_side_effects": false
+  },
+  "workstreams": [
+    {
+      "id": "automated-daily-prospecting",
+      "title": "Automated daily prospecting",
+      "title_zh": "每日定向找客户自动化",
+      "mode": "one_shot_policy_gated_automation",
+      "mode_label": "One-shot automation · deterministic policy gate",
+      "mode_label_zh": "一次启动 · 确定性策略门禁",
+      "status": "Ready for one complete synthetic run",
+      "path": "Community Radar → Prospect Hunter → Lead Intake",
+      "summary": "Automatically run the fictional research, qualification, and shortlist chain after one start.",
+      "preview_items": [
+        "3 synthetic organization research cards",
+        "Deterministic evidence and qualification checks",
+        "A policy-gated mock intake shortlist"
+      ],
+      "boundary": "Public demo: no live crawling, contact, outreach, timer, or CRM write.",
+      "boundary_zh": "公开演示：无真实抓取、联系、外联、定时器或 CRM 写入。"
+    },
+    {
+      "id": "policy-gated-crm-marketing-automation",
+      "title": "Policy-gated CRM marketing automation",
+      "title_zh": "CRM自动营销",
+      "mode": "one_shot_policy_gated_automation",
+      "mode_label": "One-shot automation · deterministic policy gate",
+      "mode_label_zh": "一次启动 · 确定性策略门禁",
+      "status": "Ready for one complete synthetic run",
+      "path": "Content Studio → Outreach Copilot → CRM Follow-up",
+      "summary": "Automatically prepare a fictional CRM plan and drafts, pass normal items through policy, and create mock outputs.",
+      "preview_items": [
+        "A synthetic CRM audience plan",
+        "An email draft marked not sent",
+        "A social draft marked not posted"
+      ],
+      "boundary": "Public demo: no live contact, send, post, timer, or CRM write.",
+      "boundary_zh": "公开演示：无真实联系、发送、发布、定时器或 CRM 写入。"
+    }
+  ]
+}

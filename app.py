@@ -37,24 +37,24 @@ MODULES = [
 WORKFLOWS = [
     (
         "01",
-        "Find the right conversation",
-        "发现合适的对话",
+        "Automated daily prospecting",
+        "每日定向找客户自动化",
         "Community Radar → Prospect Hunter → Lead Intake",
-        "Turn a signal into a sourced, reviewable lead.",
+        "One synthetic start runs research to mock intake; policy pauses exceptions.",
     ),
     (
         "02",
-        "Engage with care",
-        "谨慎触达",
-        "Content Studio → Outreach Copilot → Social Inbox",
-        "Prepare useful drafts without crossing into sending.",
+        "Policy-gated CRM marketing automation",
+        "CRM自动营销",
+        "Content Studio → Outreach Copilot → CRM Follow-up",
+        "One synthetic start prepares plans, drafts, and mock outputs through policy.",
     ),
     (
         "03",
         "Move work forward",
         "推进跟进",
         "CRM Follow-up → Conversation Desk",
-        "Keep ownership, context, and approval together.",
+        "Keep ownership, context, policy decisions, and exception handoffs together.",
     ),
     (
         "04",
@@ -70,7 +70,7 @@ JOURNEY = [
     ("Qualification", "线索判断"),
     ("Draft", "生成草稿"),
     ("Privacy & risk", "隐私与风险"),
-    ("Human approval", "人工批准"),
+    ("Policy gate", "策略门禁"),
     ("Mock workspaces", "模拟工作区"),
     ("Audit", "审计记录"),
 ]
@@ -106,6 +106,68 @@ FALLBACK_LEAD = {
     },
 }
 
+FALLBACK_DAILY_WORKBENCH = {
+    "fixture_notice": "Entirely synthetic daily-workbench preview.",
+    "preview_day": "Illustrative day 01",
+    "external_switches": {
+        "network_enabled": False,
+        "crawler_enabled": False,
+        "contact_enabled": False,
+        "scheduler_enabled": False,
+        "timer_enabled": False,
+        "send_enabled": False,
+        "post_enabled": False,
+        "crm_write_enabled": False,
+    },
+    "automation_runtime": {
+        "trigger": "one_shot_synthetic_run",
+        "normal_path": "Deterministic policy gate continues automatically to local mock outputs.",
+        "exception_path": (
+            "Pause for human handoff when an anomaly, insufficient evidence, unsubscribe "
+            "signal, or system risk is detected."
+        ),
+        "live_side_effects": False,
+    },
+    "workstreams": [
+        {
+            "id": "automated-daily-prospecting",
+            "title": "Automated daily prospecting",
+            "title_zh": "每日定向找客户自动化",
+            "mode": "one_shot_policy_gated_automation",
+            "mode_label": "One-shot automation · deterministic policy gate",
+            "mode_label_zh": "一次启动 · 确定性策略门禁",
+            "status": "Ready for one complete synthetic run",
+            "path": "Community Radar → Prospect Hunter → Lead Intake",
+            "summary": "Automatically run fictional research, qualification, and shortlisting.",
+            "preview_items": [
+                "3 synthetic organization research cards",
+                "Deterministic evidence and qualification checks",
+                "A policy-gated mock intake shortlist",
+            ],
+            "boundary": "Public demo: no live crawling, contact, outreach, timer, or CRM write.",
+            "boundary_zh": "公开演示：无真实抓取、联系、外联、定时器或 CRM 写入。",
+        },
+        {
+            "id": "policy-gated-crm-marketing-automation",
+            "title": "Policy-gated CRM marketing automation",
+            "title_zh": "CRM自动营销",
+            "mode": "one_shot_policy_gated_automation",
+            "mode_label": "One-shot automation · deterministic policy gate",
+            "mode_label_zh": "一次启动 · 确定性策略门禁",
+            "status": "Ready for one complete synthetic run",
+            "path": "Content Studio → Outreach Copilot → CRM Follow-up",
+            "summary": "Automatically prepare a fictional CRM plan, drafts, and mock outputs.",
+            "preview_items": [
+                "A synthetic CRM audience plan",
+                "An email draft marked not sent",
+                "A social draft marked not posted",
+            ],
+            "boundary": "Public demo: no live contact, send, post, timer, or CRM write.",
+            "boundary_zh": "公开演示：无真实联系、发送、发布、定时器或 CRM 写入。",
+        },
+    ],
+}
+
 
 def load_synthetic_lead() -> Dict[str, Any]:
     """Load the public fixture, with a local fallback for portable demos."""
@@ -118,6 +180,27 @@ def load_synthetic_lead() -> Dict[str, Any]:
     except (OSError, ValueError, TypeError):
         pass
     return FALLBACK_LEAD
+
+
+def load_daily_workbench() -> Dict[str, Any]:
+    """Load the synthetic daily workbench without enabling external capabilities."""
+    fixture = ROOT / "examples" / "synthetic" / "daily-workbench.json"
+    try:
+        with fixture.open("r", encoding="utf-8") as source:
+            payload = json.load(source)
+        switches = payload.get("external_switches", {})
+        workstreams = payload.get("workstreams", [])
+        if (
+            isinstance(switches, dict)
+            and switches
+            and all(value is False for value in switches.values())
+            and isinstance(workstreams, list)
+            and len(workstreams) == 2
+        ):
+            return payload
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return FALLBACK_DAILY_WORKBENCH
 
 
 def detect_workflow_engine() -> bool:
@@ -152,14 +235,12 @@ def initialize_demo() -> None:
         "qualification": {},
         "drafts": {},
         "risk_review": {},
-        "approved": False,
+        "policy_decision": {},
+        "policy_authorized": False,
+        "automation_completed": False,
         "mock_actions": [],
         "audit_events": [],
         "audit_finalized": False,
-        "human_review_confirmed": False,
-        "mock_crm": True,
-        "mock_email": True,
-        "mock_social": True,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -182,20 +263,125 @@ def record_event(stage: str, decision: str, detail: str) -> None:
     st.session_state.audit_events = events
 
 
+def demo_qualification() -> Dict[str, Any]:
+    return {
+        "posture": "Explore",
+        "supported_signals": [
+            "General category interest",
+            "Illustrative trial volume",
+            "Future planning window",
+        ],
+        "unknowns": [
+            "Application requirements",
+            "Decision process",
+            "Permitted contact channel",
+            "Delivery constraints",
+        ],
+        "next_step": "Prepare a low-pressure mock conversation preview.",
+    }
+
+
+def demo_drafts() -> Dict[str, str]:
+    return {
+        "email_subject": "A brief question about your packaging exploration",
+        "email_body": (
+            "Hi Morgan,\n\n"
+            "Thanks for the interest noted in our fictional event exercise. "
+            "I understand you are exploring reusable transit packaging and may begin "
+            "with a small trial.\n\n"
+            "If it would be useful, we can prepare a general overview and use a short "
+            "conversation to understand the application and delivery constraints. "
+            "No problem if the timing is not right.\n\n"
+            "Best,\nAlex\n\nDRAFT — NOT SENT"
+        ),
+        "social_body": (
+            "Hi Morgan — I saw the fictional note about exploring reusable transit "
+            "packaging. Would a short, general overview be useful? Happy to leave it "
+            "there if now is not a good time. DRAFT — NOT POSTED"
+        ),
+    }
+
+
+def demo_risk_review() -> Dict[str, Any]:
+    return {
+        "outcome": "normal_mock_path",
+        "live_outreach_allowed": False,
+        "checks": [
+            ("Synthetic identity", "Pass", "Uses reserved synthetic contact data."),
+            ("Sensitive attributes", "Pass", "No sensitive traits collected or inferred."),
+            ("Claim support", "Pass", "Drafts stay within the fictional source note."),
+            ("External effects", "Pass", "All destinations are local mock previews."),
+        ],
+    }
+
+
+def demo_policy_decision() -> Dict[str, Any]:
+    return {
+        "decision": "policy_authorized_mock",
+        "normal_path": True,
+        "live_action_allowed": False,
+        "human_handoff_required": False,
+        "exception_triggers": [
+            "anomaly",
+            "insufficient evidence",
+            "unsubscribe signal",
+            "system risk",
+        ],
+    }
+
+
+def demo_mock_actions() -> List[Dict[str, str]]:
+    return [
+        {"workspace": "CRM", "result": "Preview card created", "delivery": "not connected"},
+        {"workspace": "Email", "result": "Envelope preview created", "delivery": "not sent"},
+        {"workspace": "Social", "result": "Response preview created", "delivery": "not posted"},
+    ]
+
+
+def run_one_shot_synthetic_automation() -> None:
+    """Run every deterministic demo stage with no external side effects."""
+    st.session_state.audit_events = []
+    st.session_state.qualification = demo_qualification()
+    st.session_state.drafts = demo_drafts()
+    st.session_state.risk_review = demo_risk_review()
+    st.session_state.policy_decision = demo_policy_decision()
+    st.session_state.policy_authorized = True
+    st.session_state.mock_actions = demo_mock_actions()
+
+    record_event("Lead intake", "automatic capture", "Synthetic source normalized locally.")
+    record_event("Qualification", "automatic prepare", "Deterministic evidence checks completed.")
+    record_event("Draft", "automatic prepare", "Email and social drafts prepared locally.")
+    record_event("Privacy & risk", "normal mock path", "No exception trigger detected.")
+    record_event(
+        "Policy gate",
+        "policy_authorized_mock",
+        "Normal item authorized for local mock outputs only.",
+    )
+    for action in st.session_state.mock_actions:
+        record_event(
+            "Mock {}".format(action["workspace"]),
+            action["result"],
+            "External delivery: {}.".format(action["delivery"]),
+        )
+    record_event("Audit", "completed", "One-shot synthetic automation completed locally.")
+
+    st.session_state.journey_stage = 6
+    st.session_state.audit_finalized = True
+    st.session_state.automation_completed = True
+
+
 def reset_demo() -> None:
     keys = [
         "journey_stage",
         "qualification",
         "drafts",
         "risk_review",
-        "approved",
+        "policy_decision",
+        "policy_authorized",
+        "automation_completed",
         "mock_actions",
         "audit_events",
         "audit_finalized",
-        "human_review_confirmed",
-        "mock_crm",
-        "mock_email",
-        "mock_social",
     ]
     for key in keys:
         st.session_state.pop(key, None)
@@ -287,6 +473,23 @@ st.markdown(
     .pano-panel span { display:block; color:var(--muted); font-size:.8rem; line-height:1.5; }
     .pano-panel.core span { color:#bdd3d0; }
     .pano-arrow { display:flex; align-items:center; color:#7aa69e; font-size:1.4rem; }
+    .workbench-card {
+        min-height:300px; padding:1.45rem; border-radius:22px; background:white;
+        border:1px solid var(--line); box-shadow:0 14px 38px rgba(23,72,70,.07);
+    }
+    .workbench-card.prospecting { border-top:5px solid var(--lime); }
+    .workbench-card.marketing { border-top:5px solid var(--coral); }
+    .workbench-mode {
+        display:inline-block; padding:.3rem .55rem; border-radius:999px; background:#eef8f4;
+        color:var(--teal); font-size:.67rem; font-weight:850; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .workbench-card h3 { margin:1rem 0 .2rem; font-size:1.28rem; }
+    .workbench-cn { color:var(--teal); font-weight:750; font-size:.88rem; }
+    .workbench-card p { color:var(--muted); font-size:.86rem; line-height:1.55; }
+    .workbench-path { padding:.7rem .8rem; margin:.8rem 0; border-radius:11px; background:var(--mist); color:#315a61; font-size:.77rem; }
+    .workbench-output { margin:.32rem 0; color:#3f6067; font-size:.8rem; }
+    .workbench-output:before { content:"✓"; margin-right:.5rem; color:var(--teal); font-weight:900; }
+    .workbench-boundary { margin-top:1rem; padding-top:.8rem; border-top:1px solid var(--line); color:#8a4b42; font-size:.76rem; font-weight:720; }
     .module-card {
         min-height:184px; padding:1.1rem; margin-bottom:1rem; border:1px solid var(--line);
         border-radius:18px; background:rgba(255,255,255,.84); box-shadow:0 10px 30px rgba(23,72,70,.055);
@@ -346,6 +549,7 @@ st.markdown(
 initialize_demo()
 fixture = load_synthetic_lead()
 lead = fixture["lead"]
+daily_workbench = load_daily_workbench()
 core_available = detect_workflow_engine()
 
 
@@ -356,7 +560,7 @@ with st.sidebar:
     st.markdown("**This workspace is safe by design**")
     st.caption("Every name and organization is fictional. Nothing leaves this app.")
     st.markdown("**Today’s journey**")
-    st.caption("Capture → qualify → draft → review → approve → preview → audit")
+    st.caption("Start → qualify → draft → risk checks → policy gate → mock → audit")
     st.divider()
     engine_text = "Repository workflow ready" if core_available else "Portable demo mode"
     st.markdown("🟢 **{}**".format(engine_text))
@@ -369,10 +573,10 @@ with st.sidebar:
 st.markdown(
     """
     <section class="hero">
-      <div class="hero-kicker">Open · Offline-first · Human-approved</div>
+      <div class="hero-kicker">Open · Offline-first · Policy-gated</div>
       <h1>From first signal to safe next step.</h1>
       <p>A calm workspace for export-sales teams to capture context, shape useful drafts,
-      review risk, and decide what happens next — with people firmly in control.</p>
+      evaluate risk, and automate safe next steps — with exceptions handed back to people.</p>
       <div class="hero-pills">
         <span class="hero-pill">10-module product map</span>
         <span class="hero-pill">4 reference journeys</span>
@@ -382,7 +586,7 @@ st.markdown(
     </section>
     <div class="safety-ribbon">
       <span><span class="status-dot"></span><strong>Synthetic sandbox</strong> · CRM, email, social, and commerce remain local previews.</span>
-      <span>审阅后再行动</span>
+      <span>策略门禁后自动流转</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -392,8 +596,56 @@ st.markdown(
 st.markdown(
     """
     <div class="section-head">
+      <div><div class="eyebrow">Synthetic daily workbench</div><h2>Two one-shot automations, both bounded by policy</h2></div>
+      <p>Start once to run each complete synthetic mechanical chain. Normal items continue automatically to local Mock outputs; exceptions pause for human handoff.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.caption(
+    "Fixture-driven preview · {} · all external switches are off".format(
+        daily_workbench["preview_day"]
+    )
+)
+
+workbench_columns = st.columns(2)
+for column, workstream in zip(workbench_columns, daily_workbench["workstreams"]):
+    card_class = "prospecting" if workstream["id"] == "automated-daily-prospecting" else "marketing"
+    output_markup = "".join(
+        '<div class="workbench-output">{}</div>'.format(e(item))
+        for item in workstream["preview_items"]
+    )
+    with column:
+        st.markdown(
+            (
+                '<div class="workbench-card {card_class}">'
+                '<span class="workbench-mode">{mode} · {mode_zh}</span>'
+                '<h3>{title}</h3><div class="workbench-cn">{title_zh}</div>'
+                '<p><strong>{status}</strong></p><p>{summary}</p>'
+                '<div class="workbench-path">{path}</div>{outputs}'
+                '<div class="workbench-boundary">{boundary}<br>{boundary_zh}</div></div>'
+            ).format(
+                card_class=e(card_class),
+                mode=e(workstream["mode_label"]),
+                mode_zh=e(workstream["mode_label_zh"]),
+                title=e(workstream["title"]),
+                title_zh=e(workstream["title_zh"]),
+                status=e(workstream["status"]),
+                summary=e(workstream["summary"]),
+                path=e(workstream["path"]),
+                outputs=output_markup,
+                boundary=e(workstream["boundary"]),
+                boundary_zh=e(workstream["boundary_zh"]),
+            ),
+            unsafe_allow_html=True,
+        )
+
+
+st.markdown(
+    """
+    <div class="section-head">
       <div><div class="eyebrow">Platform panorama</div><h2>One context, many careful moves</h2></div>
-      <p>Signals flow through a shared evidence and approval layer. The result is a proposed action and a clear record — never a hidden send.</p>
+      <p>Signals flow through deterministic policy. Normal items continue to local Mock outputs; exceptions pause with a clear handoff record.</p>
     </div>
     <div class="panorama">
       <div class="pano-panel">
@@ -403,7 +655,7 @@ st.markdown(
       <div class="pano-arrow">→</div>
       <div class="pano-panel core">
         <div class="pano-label">Decide</div><strong>Shared guardrail core</strong>
-        <span>Source evidence · qualification gaps · privacy review · human approval</span>
+        <span>Source evidence · qualification checks · policy gate · exception handoff</span>
       </div>
       <div class="pano-arrow">→</div>
       <div class="pano-panel">
@@ -420,7 +672,7 @@ st.markdown(
     """
     <div class="section-head">
       <div><div class="eyebrow">10-module map</div><h2>A product map with explicit status</h2></div>
-      <p>Nine Python modules and one isolated commerce lab share the same intent: keep evidence visible and decisions reviewable.</p>
+      <p>Nine Python modules and one isolated commerce lab share the same intent: keep evidence visible and decisions explainable.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -474,8 +726,8 @@ for column, workflow in zip(workflow_columns, WORKFLOWS):
 st.markdown(
     """
     <div class="section-head">
-      <div><div class="eyebrow">Interactive journey</div><h2>Try the approval-first flow</h2></div>
-      <p>Move one fictional lead from intake to an audit-ready set of previews. Each choice stays in this browser session.</p>
+      <div><div class="eyebrow">Interactive journey</div><h2>Run the complete policy-gated automation</h2></div>
+      <p>Start once to move one fictional lead through every deterministic stage. Normal items continue automatically; exceptions would pause for human handoff.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -528,12 +780,17 @@ if current_stage == 0:
         )
     with right:
         st.info(
-            "The intake keeps the source note beside the normalized fields. Contact permission remains unknown instead of being guessed."
+            "One start runs intake, qualification, drafting, risk checks, the policy gate, "
+            "local Mock outputs, and audit. No external capability is enabled."
         )
-        if st.button("Capture synthetic lead", type="primary", use_container_width=True):
+        if st.button("Run full synthetic automation", type="primary", use_container_width=True):
+            run_one_shot_synthetic_automation()
+            rerun()
+        st.caption("Optional: inspect the same deterministic mechanics one stage at a time.")
+        if st.button("Inspect stage by stage", use_container_width=True):
             record_event(
                 "Lead intake",
-                "captured",
+                "automatic capture",
                 "Synthetic source and normalized fields retained together.",
             )
             st.session_state.journey_stage = 1
@@ -548,7 +805,7 @@ elif current_stage == 1:
             <div class="detail-card">
               <div class="detail-label">What we can support</div><h3>Promising context, important unknowns</h3>
               <p><strong>Evidence:</strong> a product category, an illustrative trial volume, and a future planning window appear in the source.</p>
-              <p><strong>Still unknown:</strong> application details, decision process, approved contact channel, and delivery constraints.</p>
+              <p><strong>Still unknown:</strong> application details, decision process, permitted contact channel, and delivery constraints.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -560,24 +817,10 @@ elif current_stage == 1:
     with right:
         st.info("Qualification is a reasoned suggestion, not an automatic score or promise.")
         if st.button("Prepare qualification", type="primary", use_container_width=True):
-            st.session_state.qualification = {
-                "posture": "Explore",
-                "supported_signals": [
-                    "General category interest",
-                    "Illustrative trial volume",
-                    "Future planning window",
-                ],
-                "unknowns": [
-                    "Application requirements",
-                    "Decision process",
-                    "Approved contact channel",
-                    "Delivery constraints",
-                ],
-                "next_step": "Offer a short, low-pressure discovery conversation.",
-            }
+            st.session_state.qualification = demo_qualification()
             record_event(
                 "Qualification",
-                "prepared",
+                "automatic prepare",
                 "Evidence and unknowns separated; posture set to Explore.",
             )
             st.session_state.journey_stage = 2
@@ -596,25 +839,10 @@ elif current_stage == 2:
     )
     if not st.session_state.drafts:
         if st.button("Create email and social drafts", type="primary", use_container_width=True):
-            st.session_state.drafts = {
-                "email_subject": "A brief question about your packaging exploration",
-                "email_body": (
-                    "Hi Morgan,\n\n"
-                    "Thanks for the interest noted in our fictional event exercise. "
-                    "I understand you are exploring reusable transit packaging and may begin with a small trial.\n\n"
-                    "If it would be useful, we can prepare a general overview and use a short conversation "
-                    "to understand the application and delivery constraints. No problem if the timing is not right.\n\n"
-                    "Best,\nAlex\n\nDRAFT — NOT SENT"
-                ),
-                "social_body": (
-                    "Hi Morgan — I saw the fictional note about exploring reusable transit packaging. "
-                    "Would a short, general overview be useful? Happy to leave it there if now is not a good time. "
-                    "DRAFT — NOT POSTED"
-                ),
-            }
+            st.session_state.drafts = demo_drafts()
             record_event(
                 "Draft",
-                "created",
+                "automatic prepare",
                 "Email and social variants created from supported facts only.",
             )
             rerun()
@@ -629,19 +857,14 @@ elif current_stage == 2:
             st.markdown("**Social preview · DRAFT — NOT POSTED**")
             st.text_area("Message", drafts["social_body"], height=180, disabled=True)
             st.info("These are local previews. There is no recipient lookup, scheduling, or delivery connection.")
-        if st.button("Continue to privacy & risk review", type="primary", use_container_width=True):
+        if st.button("Run privacy & risk checks", type="primary", use_container_width=True):
             st.session_state.journey_stage = 3
             rerun()
 
 
 elif current_stage == 3:
-    checks = [
-        ("Synthetic identity", "Pass", "Uses example.org and a reserved 202-555-01xx number."),
-        ("Sensitive attributes", "Pass", "No sensitive traits are collected or inferred."),
-        ("Claim support", "Pass", "Drafts stay within the fictional source note."),
-        ("Contact permission", "Review", "Permission is unknown; live contact would require a separate decision."),
-        ("External effects", "Pass", "All destinations are local mock previews."),
-    ]
+    review = demo_risk_review()
+    checks = review["checks"]
     for title, result, explanation in checks:
         icon = "✓" if result == "Pass" else "!"
         st.markdown(
@@ -652,123 +875,54 @@ elif current_stage == 3:
             """.format(icon=e(icon), result=e(result), title=e(title), explanation=e(explanation)),
             unsafe_allow_html=True,
         )
-    st.warning("Review item: unknown permission blocks any real outreach. It does not block a local mock preview.")
-    if st.button("Record risk review", type="primary", use_container_width=True):
-        st.session_state.risk_review = {
-            "outcome": "mock_preview_allowed",
-            "live_outreach_allowed": False,
-            "review_item": "Contact permission remains unknown.",
-            "checks": checks,
-        }
+    st.info("Normal synthetic items continue automatically to local Mock outputs.")
+    st.warning(
+        "An anomaly, insufficient evidence, unsubscribe signal, or system risk would "
+        "pause the automation here for human handoff."
+    )
+    if st.button("Run deterministic policy gate", type="primary", use_container_width=True):
+        st.session_state.risk_review = review
+        st.session_state.policy_decision = demo_policy_decision()
+        st.session_state.policy_authorized = True
         record_event(
             "Privacy & risk",
-            "mock preview allowed",
-            "Unknown contact permission preserved; live outreach remains blocked.",
+            "normal mock path",
+            "No anomaly, evidence failure, unsubscribe signal, or system risk detected.",
         )
-        st.session_state.journey_stage = 4
-        rerun()
-
-
-elif current_stage == 4:
-    left, right = st.columns([1.15, 0.85])
-    with left:
-        st.markdown(
-            """
-            <div class="detail-card">
-              <div class="detail-label">Approval manifest</div><h3>Exactly what will happen</h3>
-              <p>1. Create a local CRM card preview.</p>
-              <p>2. Create a local email delivery preview marked not sent.</p>
-              <p>3. Create a local social response preview marked not posted.</p>
-              <p>4. Append decisions to the in-memory audit trail.</p>
-              <div class="tag-row"><span class="tag">No network</span><span class="tag">No live credentials</span><span class="tag">No send</span></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        record_event(
+            "Policy gate",
+            "policy_authorized_mock",
+            "Normal item automatically authorized for local Mock outputs only.",
         )
-    with right:
-        st.warning("Approval applies only to this synthetic mock run. It is not permission to contact a person or update a live system.")
-        st.checkbox(
-            "I reviewed the source, drafts, risk item, and mock-only scope.",
-            key="human_review_confirmed",
-        )
-        if st.button(
-            "Approve mock-only run",
-            type="primary",
-            use_container_width=True,
-            disabled=not st.session_state.human_review_confirmed,
-        ):
-            st.session_state.approved = True
-            record_event(
-                "Human approval",
-                "approved mock-only run",
-                "Human approved three local previews; no live action authorized.",
-            )
-            st.session_state.journey_stage = 5
-            rerun()
-
-
-elif current_stage == 5:
-    st.success("Human approval recorded for local mock previews only.")
-    st.markdown("#### Choose the previews to create")
-    options = st.columns(3)
-    with options[0]:
-        st.checkbox("Mock CRM card", key="mock_crm")
-        st.caption("Preview a structured lead and next step.")
-    with options[1]:
-        st.checkbox("Mock email envelope", key="mock_email")
-        st.caption("Preview delivery metadata; keep send disabled.")
-    with options[2]:
-        st.checkbox("Mock social response", key="mock_social")
-        st.caption("Preview a response; keep posting disabled.")
-
-    selected_count = sum(
-        bool(value)
-        for value in (
-            st.session_state.mock_crm,
-            st.session_state.mock_email,
-            st.session_state.mock_social,
-        )
-    )
-    if st.button(
-        "Run {} local preview{}".format(selected_count, "" if selected_count == 1 else "s"),
-        type="primary",
-        use_container_width=True,
-        disabled=(selected_count == 0 or not st.session_state.approved),
-    ):
-        actions: List[Dict[str, str]] = []
-        if st.session_state.mock_crm:
-            actions.append(
-                {
-                    "workspace": "CRM",
-                    "result": "Preview card created",
-                    "delivery": "not connected",
-                }
-            )
-        if st.session_state.mock_email:
-            actions.append(
-                {
-                    "workspace": "Email",
-                    "result": "Envelope preview created",
-                    "delivery": "not sent",
-                }
-            )
-        if st.session_state.mock_social:
-            actions.append(
-                {
-                    "workspace": "Social",
-                    "result": "Response preview created",
-                    "delivery": "not posted",
-                }
-            )
-        st.session_state.mock_actions = actions
-        for action in actions:
+        st.session_state.mock_actions = demo_mock_actions()
+        for action in st.session_state.mock_actions:
             record_event(
                 "Mock {}".format(action["workspace"]),
                 action["result"],
                 "External delivery: {}.".format(action["delivery"]),
             )
         st.session_state.journey_stage = 6
+        st.session_state.automation_completed = True
         rerun()
+
+
+elif current_stage == 4:
+    st.warning("Automation paused for human handoff. No Mock output or external action was authorized.")
+    st.markdown(
+        """
+        <div class="detail-card">
+          <div class="detail-label">Exception path</div><h3>Policy gate requires human handling</h3>
+          <p>This state is reserved for anomalies, insufficient evidence, unsubscribe signals, or system risks.</p>
+          <div class="tag-row"><span class="tag">Paused</span><span class="tag">No external effect</span><span class="tag">Human handoff</span></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+elif current_stage == 5:
+    st.success("Policy gate authorized local Mock outputs and the automation continued automatically.")
+    st.caption("This transition is automatic for normal items; no per-item review click is required.")
 
 
 else:
@@ -793,12 +947,10 @@ else:
     audit_rows = []
     for event in st.session_state.audit_events:
         audit_rows.append(
-            """
-            <div class="audit-row">
-              <div class="audit-seq">{time}</div><div class="audit-stage">{stage}</div>
-              <div><strong>{decision}</strong><br>{detail}</div>
-            </div>
-            """.format(
+            '<div class="audit-row">'
+            '<div class="audit-seq">{time}</div><div class="audit-stage">{stage}</div>'
+            '<div><strong>{decision}</strong><br>{detail}</div>'
+            '</div>'.format(
                 time=e(event["demo_time"]),
                 stage=e(event["stage"]),
                 decision=e(event["decision"]),
@@ -822,7 +974,11 @@ else:
     audit_export = {
         "fixture": "synthetic",
         "lead_reference": lead["reference"],
-        "human_approved_mock_only": st.session_state.approved,
+        "policy_gate_decision": st.session_state.policy_decision.get("decision"),
+        "policy_authorized_mock": st.session_state.policy_authorized,
+        "human_handoff_required": st.session_state.policy_decision.get(
+            "human_handoff_required", False
+        ),
         "external_effects": "none",
         "live_send_enabled": False,
         "events": st.session_state.audit_events,
@@ -838,7 +994,7 @@ else:
 
 if current_stage > 0:
     with st.expander("Review completed journey details"):
-        summary_tabs = st.tabs(["Lead", "Qualification", "Drafts", "Risk", "Approval"])
+        summary_tabs = st.tabs(["Lead", "Qualification", "Drafts", "Risk", "Policy gate"])
         with summary_tabs[0]:
             st.json(lead)
         with summary_tabs[1]:
@@ -860,10 +1016,10 @@ if current_stage > 0:
             else:
                 st.caption("Not reviewed yet.")
         with summary_tabs[4]:
-            if st.session_state.approved:
-                st.success("Mock-only approval recorded.")
+            if st.session_state.policy_decision:
+                st.json(st.session_state.policy_decision)
             else:
-                st.caption("No approval recorded.")
+                st.caption("Not evaluated yet.")
 
 
 st.markdown(
@@ -883,8 +1039,8 @@ scope_cards = [
         "Names, organizations, requests, identifiers, email domains, and phone numbers in this tour are fictional examples.",
     ),
     (
-        "Human before action",
-        "The guided checkpoint explains each proposed preview. Approval is explicit, mock-only, and recorded in the local session.",
+        "Policy before Mock output",
+        "Normal items continue automatically. Exceptions pause for human handoff, and every policy decision is recorded locally.",
     ),
     (
         "Commerce stays in the lab",
@@ -902,7 +1058,7 @@ st.markdown(
     """
     <div class="footer">
       <span>Open Export Sales Copilot · public synthetic demonstration</span>
-      <span>Draft → review → approve → mock → audit</span>
+      <span>Start → risk checks → policy gate → mock → audit</span>
     </div>
     """,
     unsafe_allow_html=True,

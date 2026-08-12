@@ -1,15 +1,38 @@
 # 架构与安全执行模型
 
-Open Export Sales Copilot 的核心边界不是“能连接多少平台”，而是把一次销售辅助操作变成可理解、可批准、可拒绝、可恢复和可审计的过程。
+Open Export Sales Copilot 的核心边界不是“能连接多少平台”，而是把销售操作变成**自动运行、策略把关、异常人工接管**且可理解、可恢复、可审计的过程。
 
 本页描述公开架构契约。它不是对尚未实现的外部连接能力的承诺。
+
+业务视图来自 Bella 在一线外贸中的真实问题与判断；Codex 协助她把这些经验转成代码、测试和文档。公开架构只保留可复用的通用结构，不包含真实客户、私有筛选规则、业务阈值或内部话术。
+
+## 业务视图：从每日目标公司研究到 CRM 跟进
+
+```mermaid
+flowchart LR
+    A[目标市场与通用条件] --> B[合成或已导入公司信号]
+    B --> C[自动证据门禁与去重]
+    C --> D{策略结果}
+    D -->|合格| E[研究分组与本地队列]
+    D -->|异常| X[阻止或人工接管]
+    E --> F[自动准备 CRM 下一步与草稿]
+    F --> G{策略门禁}
+    G -->|授权| H[Mock 执行]
+    G -->|记录异常| X
+    G -->|系统性风险| Y[整批失败关闭]
+    H --> I[审计与可恢复状态]
+```
+
+- **每日定向找客户自动化**：`DailyTargetAccountAutomation.run(...)` 已实现对合成/已导入证据的自动门禁、公司/域名去重、研究分组与异常状态；公开版没有定时任务、实时抓取器或联系人发现服务。
+- **策略门禁式 CRM 自动营销**：`PolicyGatedCRMMarketingAutomation.run(...)` 已实现完整合成队列的自动准备、策略门禁、Mock 执行、幂等恢复与审计；常规项自动流转，记录级异常人工接管，系统性风险整批失败关闭。
+- 公开版自动化止于离线合成输入和 Mock 结果。真实找人、抓取、加好友、群发、CRM/邮箱/社媒连接与系统写入不在当前能力范围内。
 
 ## 设计原则
 
 1. **离线优先**：默认演示不依赖网络、账号或 API Key。
-2. **计划先于动作**：任何副作用前都必须形成结构化预览。
-3. **失败关闭**：策略未知、证据不足、批准缺失或 Adapter 能力不明时，停止而不是猜测。
-4. **明确批准**：批准绑定到具体动作、参数和上下文，不是永久授权。
+2. **计划先于动作**：任何 Mock 动作前都先形成结构化队列与策略决策。
+3. **自动策略门禁**：合格项由机械性规则自动授权；证据不足、记录风险等异常阻止或转交人工。
+4. **失败关闭**：系统性风险、队列篡改、退订或 Adapter 能力不明时，首个 Mock 动作前停止。
 5. **内置 Mock 优先**：CLI 与 Streamlit 执行路径只使用 `MockActionAdapter`；库扩展必须显式声明无外部副作用。
 6. **幂等与恢复**：重复运行不应制造重复外部意图；状态变化由事件驱动并可追踪。
 7. **数据最小化**：只收集完成当前任务所需字段，日志默认脱敏。
@@ -23,12 +46,14 @@ flowchart TB
     U --> M[十模块产品地图]
     M --> N[标准化意图与状态]
     N --> P[Policy Engine]
-    P --> V[Preview / Decision]
-    V --> H[Human Approval]
-    H --> X[Execution Boundary]
+    P --> V[Preview / Policy Decision]
+    V -->|eligible| G[Internal Policy Authorization]
+    V -->|exception| H[Block / Human Takeover]
+    G --> X[Execution Boundary]
     X --> A[Mock Adapter]
     A --> R[Mock Result]
     P --> L[Append-only Audit Events]
+    G --> L
     H --> L
     A --> L
     R --> L
@@ -60,7 +85,8 @@ flowchart TB
 - **Evidence**：支撑决策的来源与缺失项。
 - **Decision**：允许规划、请求补充、阻止或转交人工。
 - **Action Preview**：目标、参数摘要、副作用、风险和 Adapter 类型。
-- **Approval Record（v0.1.0）**：只表示明确批准，记录批准者与时间，并用 `plan_hash`、全部动作 ID 和校验和绑定当前计划；当前模型没有拒绝原因、有效期或一次性消费字段。
+- **Policy Authorization（v0.2.0）**：由策略门禁为合格合成队列创建，绑定队列、计划摘要和全部动作 ID；不是人的逐条批准。
+- **Approval Record（通用安全核心）**：供高风险/扩展路径明确批准具体计划与动作；当前模型没有拒绝原因、有效期或一次性消费字段。
 - **Result**：Mock Adapter 返回的模拟结果。
 - **Audit Event**：不可省略的状态变化记录。
 
@@ -81,23 +107,21 @@ flowchart LR
     D -->|block| B[Reasoned refusal]
 ```
 
-### 审批 Harness
+### 策略门禁 Harness
 
 ```mermaid
 flowchart LR
-    V[Preview] --> S{Side effect?}
-    S -->|No| K[Keep as plan]
-    S -->|Yes| H[Human checkpoint]
-    H -->|Approve exact action| T[Bound approval record]
-    H -->|Revise| R[Re-plan]
-    H -->|Deny| D[Stop]
+    V[Complete local queue] --> P{Policy gate}
+    P -->|Eligible| T[Bound policy authorization]
+    P -->|Record exception| H[Block / human takeover]
+    P -->|Systemic risk| D[Fail batch closed]
 ```
 
 ### 执行 Harness
 
 ```mermaid
 flowchart LR
-    T[Approval record] --> G{Capability gate}
+    T[Policy authorization or high-risk approval] --> G{Capability gate}
     G -->|Built-in Mock| M[Mock adapter]
     G -->|Live or unknown| B[Block]
     G -->|Declared side-effect-free extension| E[Custom local adapter]
@@ -121,15 +145,17 @@ flowchart LR
 
 内置 CLI 与 Streamlit 的能力门只使用 `MockActionAdapter`。库级 `ActionExecutor` 可以接收自定义 Adapter，但要求它显式声明 `external_side_effects=False`；这是调用方与 Adapter 的能力契约，不是对第三方代码的自动验证或安全认证。具有外部副作用或未声明能力的 Adapter 会失败关闭，架构图中的第三方平台不能绕过这一门。
 
+高风险或未来真实副作用扩展可以在策略门禁之外加入精确人工审批，并绑定具体计划和动作；它不是公开业务自动化正常队列的逐条步骤。
+
 ## 恢复与幂等
 
-v0.1.0 的持久化 `WorkflowState` 区分：
+v0.2.0 的持久化 `WorkflowState` 区分：
 
 ```text
 prepared → executing → partial / completed
 ```
 
-批准由独立的 manifest 表达，审计日志记录计划、批准、动作结果与完成事件；当前没有单独的 `denied` 持久状态。每个动作使用稳定的本地动作标识和输入摘要。恢复时先查询已记录状态，再决定继续或跳过；参数发生变化时，旧批准因计划摘要不匹配而失效。
+策略授权或高风险人工批准由独立记录表达；审计日志记录计划、策略决策/批准、动作结果与完成事件。当前没有单独的 `denied` 持久状态。每个动作使用稳定的本地动作标识和输入摘要。恢复时先查询已记录状态，再决定继续或跳过；参数发生变化时，旧授权/批准因计划摘要不匹配而失效。
 
 ## 威胁边界
 

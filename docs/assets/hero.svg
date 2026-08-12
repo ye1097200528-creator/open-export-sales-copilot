@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
-  <title id="title">Open Export Sales Copilot safety-first workflow</title>
-  <desc id="desc">A no-key synthetic input flows through decision, human approval, mock result, and audit log. No external message is sent.</desc>
+  <title id="title">Open Export Sales Copilot policy-gated automation</title>
+  <desc id="desc">A no-key synthetic input flows automatically through decisions, a deterministic policy gate, mock results, and an audit log. Exceptions pause for human handoff. No external message is sent.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#08131f"/>
@@ -28,8 +28,8 @@
       <rect x="0" y="0" width="224" height="38" rx="19" fill="#0f766e" opacity="0.86"/>
       <text x="112" y="25" text-anchor="middle" fill="#ccfbf1" font-size="16" font-weight="700" letter-spacing="1.2">NO-KEY SYNTHETIC DEMO</text>
       <text x="0" y="100" fill="#f8fafc" font-size="57" font-weight="800" letter-spacing="-1.5">Open Export Sales Copilot</text>
-      <text x="0" y="145" fill="#a7f3d0" font-size="25" font-weight="650">先预览，再批准；可恢复，可审计，默认不外发。</text>
-      <text x="0" y="182" fill="#cbd5e1" font-size="20">A human-approved workspace for safer B2B export sales operations.</text>
+      <text x="0" y="145" fill="#a7f3d0" font-size="25" font-weight="650">自动运行，策略把关；异常接管，可恢复，可审计。</text>
+      <text x="0" y="182" fill="#cbd5e1" font-size="20">Policy-gated automation for safer B2B export sales operations.</text>
     </g>
 
     <g transform="translate(76 322)" filter="url(#shadow)">
@@ -53,9 +53,9 @@
         <rect width="222" height="176" rx="22" fill="#102b2b" stroke="#2dd4bf" stroke-width="2.4"/>
         <circle cx="34" cy="34" r="16" fill="#0f766e"/>
         <text x="34" y="40" text-anchor="middle" fill="#ccfbf1" font-size="17" font-weight="800">3</text>
-        <text x="24" y="82" fill="#f8fafc" font-size="22" font-weight="750">Human approval</text>
-        <text x="24" y="113" fill="#99f6e4" font-size="16">批准 / 拒绝 / 修改</text>
-        <text x="24" y="143" fill="#5eead4" font-size="14">Explicit checkpoint</text>
+        <text x="24" y="82" fill="#f8fafc" font-size="22" font-weight="750">Policy gate</text>
+        <text x="24" y="113" fill="#99f6e4" font-size="16">合格自动继续 · 异常暂停</text>
+        <text x="24" y="143" fill="#5eead4" font-size="14">Deterministic checks</text>
       </g>
       <g transform="translate(774 0)">
         <rect width="222" height="176" rx="22" fill="#0f1f2e" stroke="#334155" stroke-width="2"/>
@@ -82,8 +82,8 @@
 
     <g transform="translate(76 557)">
       <rect width="1288" height="114" rx="22" fill="#07111c" stroke="#1e3a45"/>
-      <text x="30" y="40" fill="#86efac" font-size="18" font-weight="800">SAFETY INVARIANT</text>
-      <text x="30" y="76" fill="#e2e8f0" font-size="24" font-weight="650">No approval → no execution. This demo → mock execution only.</text>
+      <text x="30" y="40" fill="#86efac" font-size="18" font-weight="800">AUTOMATION BOUNDARY</text>
+      <text x="30" y="76" fill="#e2e8f0" font-size="24" font-weight="650">Policy pass → automatic Mock. Exception → human handoff.</text>
       <rect x="1010" y="29" width="244" height="54" rx="27" fill="url(#accent)"/>
       <text x="1132" y="63" text-anchor="middle" fill="#052e2b" font-size="18" font-weight="850">NO EXTERNAL SEND</text>
     </g>
