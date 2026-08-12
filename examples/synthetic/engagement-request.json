@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "fixture_notice": "Entirely synthetic training data for offline drafting.",
+  "lead_reference": "SYN-LEAD-001",
+  "sender": {
+    "name": "Alex Chen",
+    "organization": "Sample Export Studio",
+    "email": "alex.chen@example.com"
+  },
+  "recipient": {
+    "name": "Morgan Lee",
+    "organization": "Example Works Cooperative",
+    "email": "morgan.lee@example.org"
+  },
+  "draft_brief": {
+    "goal": "Ask whether a short discovery conversation would be useful.",
+    "supported_claims": [
+      "A general product overview can be shared after human review."
+    ],
+    "unknowns_to_acknowledge": [
+      "Detailed application requirements",
+      "Approved contact channel",
+      "Delivery constraints"
+    ],
+    "tone": "clear, concise, and low pressure",
+    "channels": [
+      "email",
+      "social"
+    ]
+  },
+  "delivery_policy": {
+    "mode": "draft_only",
+    "human_approval_required": true,
+    "send_enabled": false
+  }
+}

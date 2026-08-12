@@ -1,0 +1,6 @@
+interface:
+  display_name: "Engagement Drafts"
+  short_description: "Draft safe email and social outreach offline"
+  default_prompt: "Use $engagement-drafts to create unsent, evidence-grounded channel drafts from this brief."
+policy:
+  allow_implicit_invocation: true

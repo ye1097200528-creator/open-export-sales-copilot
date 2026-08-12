@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="980" viewBox="0 0 1440 980" role="img" aria-labelledby="title desc">
+  <title id="title">Open Export Sales Copilot platform landscape and public status</title>
+  <desc id="desc">Platforms are divided into runnable in the public repository, architecture references based on real workflows, and future adapter candidates.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="980" rx="32" fill="url(#bg)"/>
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="72" y="76" fill="#0f172a" font-size="42" font-weight="820">平台全景，不等于公开版已连接</text>
+    <text x="72" y="115" fill="#475569" font-size="20">Public status map · names identify interoperability targets, not affiliation or endorsement</text>
+
+    <g transform="translate(60 162)" filter="url(#s)">
+      <rect width="1320" height="220" rx="28" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+      <rect width="16" height="220" rx="8" fill="#16a34a"/>
+      <text x="48" y="52" fill="#166534" font-size="26" font-weight="800">A · 公开版可运行</text>
+      <text x="48" y="84" fill="#64748b" font-size="16">No-key local demo and its transparent file/runtime surface</text>
+      <g transform="translate(48 112)" font-size="16" font-weight="700">
+        <g><rect width="108" height="58" rx="15" fill="#dcfce7"/><text x="54" y="36" text-anchor="middle" fill="#166534">Python</text></g>
+        <g transform="translate(120 0)"><rect width="120" height="58" rx="15" fill="#dcfce7"/><text x="60" y="36" text-anchor="middle" fill="#166534">Streamlit</text></g>
+        <g transform="translate(252 0)"><rect width="196" height="58" rx="15" fill="#dcfce7"/><text x="98" y="36" text-anchor="middle" fill="#166534">Markdown / JSON</text></g>
+        <g transform="translate(460 0)"><rect width="110" height="58" rx="15" fill="#dcfce7"/><text x="55" y="36" text-anchor="middle" fill="#166534">GitHub</text></g>
+        <g transform="translate(582 0)"><rect width="154" height="58" rx="15" fill="#dcfce7"/><text x="77" y="36" text-anchor="middle" fill="#166534">Mock Adapters</text></g>
+        <g transform="translate(748 0)"><rect width="210" height="58" rx="15" fill="#dcfce7"/><text x="105" y="36" text-anchor="middle" fill="#166534">Synthetic Demo</text></g>
+        <g transform="translate(970 0)"><rect width="214" height="58" rx="15" fill="#dcfce7"/><text x="107" y="28" text-anchor="middle" fill="#166534">OpenAI API · library</text><text x="107" y="46" text-anchor="middle" fill="#15803d" font-size="12">draft / reply text only</text></g>
+      </g>
+    </g>
+
+    <g transform="translate(60 410)" filter="url(#s)">
+      <rect width="1320" height="300" rx="28" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+      <rect width="16" height="300" rx="8" fill="#2563eb"/>
+      <text x="48" y="52" fill="#1e40af" font-size="26" font-weight="800">B · 真实工作中使用 / 公开版仅架构说明</text>
+      <text x="48" y="84" fill="#64748b" font-size="16">No live credentials, sessions, network writes, scraping, or account automation are included</text>
+      <g transform="translate(48 112)" font-size="16" font-weight="700">
+        <g><rect width="166" height="54" rx="14" fill="#dbeafe"/><text x="83" y="34" text-anchor="middle" fill="#1e40af">ChatGPT Work</text></g>
+        <g transform="translate(182 0)"><rect width="126" height="54" rx="14" fill="#dbeafe"/><text x="63" y="34" text-anchor="middle" fill="#1e40af">Codex</text></g>
+        <g transform="translate(324 0)"><rect width="138" height="54" rx="14" fill="#dbeafe"/><text x="69" y="34" text-anchor="middle" fill="#1e40af">LinkedIn</text></g>
+        <g transform="translate(478 0)"><rect width="204" height="54" rx="14" fill="#dbeafe"/><text x="102" y="34" text-anchor="middle" fill="#1e40af">Google / Public Web</text></g>
+        <g transform="translate(698 0)"><rect width="258" height="54" rx="14" fill="#dbeafe"/><text x="129" y="34" text-anchor="middle" fill="#1e40af">Meta Business Suite</text></g>
+        <g transform="translate(0 70)"><rect width="208" height="54" rx="14" fill="#dbeafe"/><text x="104" y="34" text-anchor="middle" fill="#1e40af">Facebook Messenger</text></g>
+        <g transform="translate(224 70)"><rect width="142" height="54" rx="14" fill="#dbeafe"/><text x="71" y="34" text-anchor="middle" fill="#1e40af">Instagram</text></g>
+        <g transform="translate(382 70)"><rect width="232" height="54" rx="14" fill="#dbeafe"/><text x="116" y="34" text-anchor="middle" fill="#1e40af">Feishu Bitable CRM</text></g>
+        <g transform="translate(630 70)"><rect width="250" height="54" rx="14" fill="#dbeafe"/><text x="125" y="34" text-anchor="middle" fill="#1e40af">Aliyun Mail SMTP/IMAP</text></g>
+        <g transform="translate(896 70)"><rect width="130" height="54" rx="14" fill="#dbeafe"/><text x="65" y="34" text-anchor="middle" fill="#1e40af">Shopify</text></g>
+        <g transform="translate(1042 70)"><rect width="128" height="54" rx="14" fill="#dbeafe"/><text x="64" y="34" text-anchor="middle" fill="#1e40af">Chrome</text></g>
+        <g transform="translate(0 140)"><rect width="150" height="54" rx="14" fill="#dbeafe"/><text x="75" y="34" text-anchor="middle" fill="#1e40af">Playwright</text></g>
+        <g transform="translate(166 140)"><rect width="128" height="54" rx="14" fill="#dbeafe"/><text x="64" y="34" text-anchor="middle" fill="#1e40af">Node.js</text></g>
+        <g transform="translate(310 140)"><rect width="212" height="54" rx="14" fill="#dbeafe"/><text x="106" y="34" text-anchor="middle" fill="#1e40af">macOS Keychain</text></g>
+      </g>
+    </g>
+
+    <g transform="translate(60 738)" filter="url(#s)">
+      <rect width="1320" height="180" rx="28" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+      <rect width="16" height="180" rx="8" fill="#7c3aed"/>
+      <text x="48" y="52" fill="#5b21b6" font-size="26" font-weight="800">C · 未来适配器候选</text>
+      <text x="48" y="84" fill="#64748b" font-size="16">Roadmap candidates, not current capabilities or delivery promises</text>
+      <text x="48" y="124" fill="#5b21b6" font-size="17" font-weight="700">CSV contract · Feishu Bitable · Aliyun Mail · Shopify · Meta inbox · Keychain · Browser research</text>
+      <text x="48" y="151" fill="#64748b" font-size="15">LinkedIn stays manual/import-first unless a compliant official integration path is explicitly implemented.</text>
+    </g>
+  </g>
+</svg>

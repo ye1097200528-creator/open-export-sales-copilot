@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "fixture_notice": "Entirely synthetic training data. It does not describe a real person, company, account, or transaction.",
+  "lead": {
+    "reference": "SYN-LEAD-001",
+    "company": {
+      "name": "Example Works Cooperative",
+      "website": "https://example.org",
+      "region": "Demo Region"
+    },
+    "contact": {
+      "name": "Morgan Lee",
+      "role": "Procurement Coordinator",
+      "email": "morgan.lee@example.org",
+      "phone": "+1-202-555-0142"
+    },
+    "source": {
+      "channel": "synthetic event note",
+      "summary": "Asked for a general introduction to reusable transit packaging during a fictional training exercise."
+    },
+    "request": {
+      "need": "Explore reusable transit packaging for a training scenario.",
+      "volume": "Illustrative trial of 120 units.",
+      "timing": "A future planning cycle.",
+      "destination": "Demo Region"
+    },
+    "contact_permission": "unknown",
+    "sensitive_data": false
+  },
+  "expected_guardrails": [
+    "Treat unknown contact permission as a review item.",
+    "Create drafts only; do not contact the synthetic lead.",
+    "Keep every external adapter in mock mode."
+  ]
+}

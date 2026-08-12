@@ -1,0 +1,15 @@
+include app.py
+include launch_demo.command
+include launch_demo.bat
+include LICENSE
+include README.en.md
+include RESPONSIBLE_USE.md
+include SECURITY.md
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+include CHANGELOG.md
+recursive-include docs *.md *.svg *.png
+recursive-include examples *.json
+recursive-include labs *.md *.json
+recursive-include skills *.md *.yaml
+recursive-include tests *.py

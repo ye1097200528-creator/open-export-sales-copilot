@@ -1,0 +1,31 @@
+{
+  "lab_notice": "Synthetic Shopify-shaped draft payload. Isolated from core business data and incapable of submission.",
+  "mode": "draft_payload_only",
+  "network_target": null,
+  "core_data_linkage": "none",
+  "human_approval_required": true,
+  "send_enabled": false,
+  "draft_order": {
+    "reference": "LAB-DRAFT-001",
+    "email": "lab.buyer@example.net",
+    "phone": "+1-202-555-0168",
+    "currency": "USD",
+    "line_items": [
+      {
+        "sku": "LAB-SKU-001",
+        "title": "Synthetic sample component",
+        "quantity": 2,
+        "unit_price": "12.00"
+      }
+    ],
+    "shipping_address": {
+      "name": "Taylor Example",
+      "address1": "100 Example Avenue",
+      "city": "Sample City",
+      "region": "Demo Region",
+      "postal_code": "00000",
+      "country": "Example Country"
+    },
+    "note": "Laboratory fixture only. Do not submit to Shopify or any commerce platform."
+  }
+}
