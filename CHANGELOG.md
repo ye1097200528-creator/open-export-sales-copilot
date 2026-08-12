@@ -10,6 +10,22 @@
 - Document the generic adapter capability contract.
 - Add more fully synthetic, reproducible reference journeys.
 
+## [0.2.1] - 2026-08-12
+
+### Added
+
+- Added a complete Simplified Chinese / English interface with Simplified Chinese as the default.
+- Added a persistent sidebar language switch covering the product map, workflows, buttons, drafts, risk checks, policy results, Mock outputs, audit trail, detail views, and download controls.
+- Added locale-invariance tests proving that switching languages does not reset workflow state or change the exported machine audit schema.
+- Added explicit bilingual exception routing: suppressed, unconsented, or duplicate records are blocked; systemic risk fails the batch closed; evidence or record-level policy exceptions require manual handoff.
+
+### Changed
+
+- Reworked UI audit events as stable canonical machine values that are localized only when displayed.
+- Versioned the synthetic UI audit export as `synthetic_ui_audit` schema `1.1`, with `policy_authorized` and `mock_only` expressed separately.
+- Limited the normal synthetic fixture permission to local Mock output only; it never authorizes real contact.
+- Expanded the local release check to 70 automated tests; package statement coverage remains 93% and excludes `app.py`.
+
 ## [0.2.0] - 2026-08-12
 
 ### Added

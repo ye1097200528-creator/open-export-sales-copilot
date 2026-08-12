@@ -108,7 +108,9 @@ Download or clone the repository, then:
 - **macOS:** double-click `launch_demo.command` or run `./launch_demo.command`.
 - **Windows:** double-click `launch_demo.bat`.
 
-The launcher opens a local Streamlit demo using synthetic data and mock adapters. No API key is required. The first run normally needs internet access to download Streamlit and other demo dependencies; the app itself does not connect to business platforms.
+The launcher opens a local Streamlit demo. The interface **defaults to Simplified Chinese** and can switch between `中文 / English` in the sidebar without resetting workflow or audit state. Buttons, drafts, risk checks, Mock results, and the audit trail all follow the selected language.
+
+The demo uses synthetic data and mock adapters. No API key is required. The first run normally needs internet access to download Streamlit and other demo dependencies; the app itself does not connect to business platforms.
 
 ### Command line
 
@@ -305,7 +307,7 @@ Read [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and [SECURITY.md](SECURITY.md) bef
 
 ## Verifiable safety evidence
 
-The current local release check includes **67 automated tests**. The `src/export_sales_copilot` Python package has **93% statement coverage**; that coverage scope excludes `app.py`. CI reruns the core tests and one complete Streamlit interactive journey on Python 3.9 and 3.12.
+The current local release check includes **70 automated tests**. The `src/export_sales_copilot` Python package has **93% statement coverage**; that coverage scope excludes `app.py`. CI verifies both languages, locale-invariant workflow state and audit exports, and the complete Streamlit automation journey on Python 3.9 and 3.12.
 
 Tests directly prove that daily research automatically applies evidence gates and company/domain deduplication; eligible CRM items receive internal policy authorization and run against mocks, while exceptions are blocked or handed off and systemic risk or suppression fails closed before the first mock action. The generic safety core also verifies its explicit-approval boundary and invalidates approval after plan changes. Live or undeclared adapters fail closed, logs redact email addresses and phone numbers, retries stay idempotent, partial failures resume, and the complete UI journey records `external_effect=none`.
 

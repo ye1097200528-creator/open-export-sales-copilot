@@ -50,11 +50,25 @@ def test_daily_workbench_contains_two_one_shot_policy_gated_automations() -> Non
     ]
 
 
-def test_daily_workbench_automates_normal_items_and_hands_off_exceptions() -> None:
-    runtime = _load_fixture()["automation_runtime"]
+def test_daily_workbench_automates_normal_items_and_routes_exceptions() -> None:
+    fixture = _load_fixture()
+    runtime = fixture["automation_runtime"]
     assert runtime["trigger"] == "one_shot_synthetic_run"
     assert "continues automatically" in runtime["normal_path"]
-    assert "human handoff" in runtime["exception_path"]
-    for reason in ("anomaly", "insufficient evidence", "unsubscribe", "system risk"):
-        assert reason in runtime["exception_path"]
+    assert "are blocked" in runtime["exception_path"]
+    assert "fails the entire batch closed" in runtime["exception_path"]
+    assert "only insufficient evidence" in runtime["exception_path"]
     assert runtime["live_side_effects"] is False
+
+    routes = {route["code"]: route for route in fixture["exception_routing"]}
+    assert routes["blocked"]["triggers"] == [
+        "unsubscribe_signal",
+        "missing_consent",
+        "duplicate_record",
+    ]
+    assert routes["batch_fail_closed"]["triggers"] == ["systemic_risk"]
+    assert routes["manual_handoff"]["triggers"] == [
+        "insufficient_evidence",
+        "record_level_policy_exception",
+    ]
+    assert all(route["title_zh"] and route["summary_zh"] for route in routes.values())

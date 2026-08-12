@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-export-sales-copilot"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline-first, policy-gated automation for safer B2B export sales operations."
 readme = "README.md"
 requires-python = ">=3.9"

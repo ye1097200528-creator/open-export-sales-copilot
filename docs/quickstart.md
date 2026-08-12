@@ -86,6 +86,8 @@ python -m pip install -e ".[demo]"
 streamlit run app.py
 ```
 
+界面默认使用简体中文。侧边栏的 `中文 / English` 可随时切换完整界面语言；已经完成的阶段、策略结果和审计记录不会因切换语言而重置。
+
 测试：
 
 ```bash

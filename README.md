@@ -110,7 +110,9 @@ flowchart LR
 - **macOS**：双击 `launch_demo.command`，或在终端运行 `./launch_demo.command`。
 - **Windows**：双击 `launch_demo.bat`。
 
-启动器只打开本地 Streamlit 演示。演示使用虚构数据和 Mock Adapter，不需要 API Key；首次运行通常需要联网下载 Streamlit 等演示依赖，应用本身不会连接业务平台。
+启动器只打开本地 Streamlit 演示。界面**默认使用简体中文**，可在侧边栏随时切换 `中文 / English`；切换语言不会重置已经运行的流程或审计状态。按钮、草稿、风险检查、模拟结果和审计轨迹都会完整切换语言。
+
+演示使用虚构数据和 Mock Adapter，不需要 API Key；首次运行通常需要联网下载 Streamlit 等演示依赖，应用本身不会连接业务平台。
 
 ### 命令行
 
@@ -309,7 +311,7 @@ Feishu Bitable、Aliyun Mail、Shopify、Meta inbox、macOS Keychain 与合规�
 
 ## 可验证的安全证据
 
-当前本地发布检查包含 **67 项自动测试**；`src/export_sales_copilot` Python 包的语句覆盖率为 **93%**（该覆盖率口径不包含 `app.py`）。CI 会在 Python 3.9 与 3.12 上重新运行核心测试和一条完整 Streamlit 交互旅程。
+当前本地发布检查包含 **70 项自动测试**；`src/export_sales_copilot` Python 包的语句覆盖率为 **93%**（该覆盖率口径不包含 `app.py`）。CI 会在 Python 3.9 与 3.12 上重新运行核心测试，并验证中英文界面、语言切换状态保持和完整 Streamlit 自动化旅程。
 
 测试直接验证：每日研究会自动执行证据门禁与公司/域名去重；CRM 合格项会经内部策略授权进入 Mock，异常项被阻止或转交人工，系统性风险和退订会在首个 Mock 前失败关闭；通用安全核心仍验证未经批准不得越过其人工审批边界、计划修改会使旧批准失效；真实/未声明 Adapter 被拒绝、日志中的邮箱和电话被脱敏、重复运行保持幂等、部分失败可恢复，以及完整图形旅程的事件均为 `external_effect=none`。
 

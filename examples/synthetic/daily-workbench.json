@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "fixture_notice": "Entirely synthetic daily-workbench preview. It contains no real people, organizations, accounts, or activity.",
   "preview_day": "Illustrative day 01",
+  "preview_day_zh": "演示日 01",
   "external_switches": {
     "network_enabled": false,
     "crawler_enabled": false,
@@ -15,9 +16,37 @@
   "automation_runtime": {
     "trigger": "one_shot_synthetic_run",
     "normal_path": "Deterministic policy gate continues automatically to local mock outputs.",
-    "exception_path": "Pause for human handoff when an anomaly, insufficient evidence, unsubscribe signal, or system risk is detected.",
+    "normal_path_zh": "确定性策略门禁让正常项自动继续到本地模拟结果。",
+    "exception_path": "Route exceptions deterministically: unsubscribe, missing consent, or duplicates are blocked; systemic risk fails the entire batch closed; only insufficient evidence or a record-level policy exception goes to manual handoff.",
+    "exception_path_zh": "异常按确定性规则分流：退订、缺少同意或重复记录直接阻断；系统性风险让整批故障关闭；只有证据不足或记录级策略异常转人工接管。",
     "live_side_effects": false
   },
+  "exception_routing": [
+    {
+      "code": "blocked",
+      "title": "Record blocked",
+      "title_zh": "记录阻断",
+      "triggers": ["unsubscribe_signal", "missing_consent", "duplicate_record"],
+      "summary": "Unsubscribe, missing consent, or a duplicate blocks that record; it does not advance and is not routed as routine manual review.",
+      "summary_zh": "退订、缺少同意或重复会直接阻断该记录；它不会继续，也不会作为常规人工审核流转。"
+    },
+    {
+      "code": "batch_fail_closed",
+      "title": "Entire batch fail-closed",
+      "title_zh": "整批故障关闭",
+      "triggers": ["systemic_risk"],
+      "summary": "A systemic risk halts the entire batch fail-closed; no record advances to a Mock output.",
+      "summary_zh": "系统性风险触发整批故障关闭；所有记录停止，不生成任何模拟结果。"
+    },
+    {
+      "code": "manual_handoff",
+      "title": "Manual handoff",
+      "title_zh": "人工接管",
+      "triggers": ["insufficient_evidence", "record_level_policy_exception"],
+      "summary": "Only insufficient evidence or a record-level policy exception pauses that record for manual handoff.",
+      "summary_zh": "只有证据不足或记录级策略异常会暂停该记录并转人工接管。"
+    }
+  ],
   "workstreams": [
     {
       "id": "automated-daily-prospecting",
@@ -27,12 +56,20 @@
       "mode_label": "One-shot automation · deterministic policy gate",
       "mode_label_zh": "一次启动 · 确定性策略门禁",
       "status": "Ready for one complete synthetic run",
+      "status_zh": "可一次启动完整合成流程",
       "path": "Community Radar → Prospect Hunter → Lead Intake",
+      "path_zh": "社区雷达 → 潜客发现 → 线索入库",
       "summary": "Automatically run the fictional research, qualification, and shortlist chain after one start.",
+      "summary_zh": "一次启动后，自动完成虚构研究、资格判断与候选清单整理。",
       "preview_items": [
         "3 synthetic organization research cards",
         "Deterministic evidence and qualification checks",
         "A policy-gated mock intake shortlist"
+      ],
+      "preview_items_zh": [
+        "3 张合成组织研究卡",
+        "确定性证据与资格检查",
+        "策略门禁后的模拟入库清单"
       ],
       "boundary": "Public demo: no live crawling, contact, outreach, timer, or CRM write.",
       "boundary_zh": "公开演示：无真实抓取、联系、外联、定时器或 CRM 写入。"
@@ -45,12 +82,20 @@
       "mode_label": "One-shot automation · deterministic policy gate",
       "mode_label_zh": "一次启动 · 确定性策略门禁",
       "status": "Ready for one complete synthetic run",
+      "status_zh": "可一次启动完整合成流程",
       "path": "Content Studio → Outreach Copilot → CRM Follow-up",
+      "path_zh": "内容工作室 → 触达助手 → CRM跟进",
       "summary": "Automatically prepare a fictional CRM plan and drafts, pass normal items through policy, and create mock outputs.",
+      "summary_zh": "自动准备虚构 CRM 计划与草稿；正常项通过策略后生成模拟结果。",
       "preview_items": [
         "A synthetic CRM audience plan",
         "An email draft marked not sent",
         "A social draft marked not posted"
+      ],
+      "preview_items_zh": [
+        "合成 CRM 受众计划",
+        "标记为未发送的邮件草稿",
+        "标记为未发布的社媒草稿"
       ],
       "boundary": "Public demo: no live contact, send, post, timer, or CRM write.",
       "boundary_zh": "公开演示：无真实联系、发送、发布、定时器或 CRM 写入。"
